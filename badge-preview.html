@@ -61,7 +61,7 @@ input[type=range] { width: 100%; accent-color: var(--primary); margin: 0; }
 .ticks i { position: absolute; top: 0; width: 2px; height: 8px; margin-left: -1px; background: var(--muted); }
 .marks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .marks button { font: inherit; font-size: .78rem; border: 0; border-radius: 99px; background: var(--tint); color: var(--ink); padding: 4px 10px; cursor: pointer; }
-#where { font-size: .8rem; color: var(--muted); margin-top: 6px; }
+#where, #trickwhere { font-size: .8rem; color: var(--muted); margin-top: 6px; }
 .film { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 .film figure { margin: 0; text-align: center; font-size: .68rem; color: var(--muted); min-width: 0; }
 .film svg { display: block; width: 100%; height: auto; aspect-ratio: 1; }
@@ -122,6 +122,11 @@ input[type=range] { width: 100%; accent-color: var(--primary); margin: 0; }
       <div class="ticks" id="ticks"></div>
       <div class="marks" id="marks"></div>
       <div id="where"></div>
+    </section>
+    <section>
+      <h2>Scrub the trick</h2>
+      <input type="range" id="trickscrub" min="0" max="1000" value="0" aria-label="Position in the trick">
+      <div id="trickwhere"></div>
     </section>
     <section><h2>Change, 12 frames</h2><div class="film" id="film"></div></section>
     <section><h2>Trick, 8 frames</h2><div class="film" id="tricks"></div></section>
@@ -3659,6 +3664,18 @@ function where(k, line) {
   const next = line.keys.find((key) => key.i >= k);
   $("where").textContent = line.total ? `k ${k.toFixed(2)} of ${line.from} to ${line.to}, in "${next ? next.name : ""}". Total ${line.total} ms.` : "Bare soil has no change.";
 }
+function whereTrick(u, trick) {
+  $("trickwhere").textContent = trick ? `u ${u.toFixed(2)} (${Math.round(u * trick.ms)} of ${trick.ms} ms).` : "Bare soil has no trick.";
+}
+function viewTrick(u, seed = 1) {
+  const trick = engine.tricks.TRICKS[level];
+  if (!trick) return;
+  const clamped = Math.max(0, Math.min(1, u));
+  const r = trick.at(clamped, engine.stages.poseAt(engine.stages.STAGES[level]), seed);
+  life.hold(r.pose, r.fx);
+  small.hold(r.pose, r.fx);
+  whereTrick(clamped, trick);
+}
 
 function select(n) {
   stop();
@@ -3675,8 +3692,11 @@ function select(n) {
   $("locked").replaceChildren(locked);
   for (const b of $("row").children) b.setAttribute("aria-pressed", String(+b.dataset.level === level));
   const line = timeline();
+  const trick = engine.tricks.TRICKS[level];
   $("scrub").value = 1000;
   $("scrub").disabled = !line.total;
+  $("trickscrub").value = 0;
+  $("trickscrub").disabled = !trick;
   for (const id of ["play", "grow", "loop", "all"]) $(id).disabled = !level;
   $("ticks").replaceChildren(...line.keys.map((k) => {
     const i = document.createElement("i");
@@ -3691,6 +3711,7 @@ function select(n) {
     return b;
   }));
   where(STAGES[level], line);
+  whereTrick(0, trick);
   $("film").replaceChildren();
   $("tricks").replaceChildren();
   if (level) {
@@ -3820,6 +3841,7 @@ $("grow").onclick = () => { stop(); grow(); };
 $("loop").onclick = () => { stop(); loopTrick(); };
 $("all").onclick = () => { stop(); playChange(() => later(600, loopTrick)); };
 $("scrub").oninput = () => { stop(); view($("scrub").value / 1000); };
+$("trickscrub").oninput = () => { stop(); viewTrick($("trickscrub").value / 1000); };
 
 /* ---------- for an agent with a headless browser ---------- */
 const find = (name) => (typeof name === "number" ? name : name === undefined ? level : engine.stages.STAGE_NAMES.indexOf(name));
@@ -3846,9 +3868,9 @@ window.KIT = {
   trickAt(u, seed = 1) {
     stop();
     if (!level) return false;
-    const r = engine.tricks.TRICKS[level].at(u, engine.stages.poseAt(engine.stages.STAGES[level]), seed);
-    life.hold(r.pose, r.fx);
-    small.hold(r.pose, r.fx);
+    const clamped = Math.max(0, Math.min(1, u));
+    $("trickscrub").value = Math.round(clamped * 1000);
+    viewTrick(clamped, seed);
     return true;
   },
   /** A level (name or number; the selected one by default) as BADGE() text, or null. */
