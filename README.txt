@@ -9,9 +9,3 @@ VocaBattle badge kit
 To change a level of today: choose it in the preview, press Copy as block, and give that text to the agent too.
 
 Only load BADGE text you got from an agent you asked: it runs as code in your browser.
-
-Versioning Rule (badge-preview.html #buildver):
-- Format: vX.Y | yyyy-mm-dd hh:mm:ss (+07)
-- Baseline: v18.0 (18 creatures)
-- Normal submit/edit: increment Y (v18.1, v18.2, ...)
-- New badge/creature added: increment X and reset Y to 0 (v19.0, ...)
