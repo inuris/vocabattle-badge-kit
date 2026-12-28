@@ -92,7 +92,7 @@ input[type=range] { width: 100%; accent-color: var(--primary); margin: 0; }
 </head>
 <body>
 <header>
-  <h1>VocaBattle badge kit</h1>
+  <h1>VocaBattle badge kit <span id="buildver" style="font-size:.78rem;font-weight:600;color:var(--muted);background:var(--tint);padding:2px 8px;border-radius:99px;margin-left:8px;vertical-align:middle;">v13 | 2026-12-28 10:18 +07</span></h1>
   <p>The game's own life badge code with your new BADGE() blocks in it. Nothing is loaded from the network.</p>
 </header>
 <main>
@@ -3710,13 +3710,13 @@ function viewTrick(u, seed = 1) {
   whereTrick(clamped, trick);
 }
 
-function select(n) {
+function select(n, save = true) {
   stop();
   level = Math.max(0, Math.min(engine.stages.STAGES.length - 1, n));
   const { STAGES, STAGE_NAMES, poseAt } = engine.stages;
   const block = blockAt(level);
   $("copyblock").disabled = blockText(level) === null;
-  try { localStorage.setItem("vb-badge-last", STAGE_NAMES[level]); } catch {}
+  if (save) { try { localStorage.setItem("vb-badge-last", STAGE_NAMES[level]); } catch {} }
   $("name").textContent = STAGE_NAMES[level];
   $("story").textContent = block?.story || "";
   life.show(level);
@@ -3788,7 +3788,7 @@ function mount(next, list, text = "") {
     if (last) saved = STAGE_NAMES.indexOf(last);
   } catch {}
   const first = STAGE_NAMES.findIndex((n) => fresh.has(n));
-  select(saved >= 0 ? saved : (first < 0 ? STAGES.length - 1 : first));
+  select(saved >= 0 ? saved : (first < 0 ? STAGES.length - 1 : first), false);
   const chosen = $("row").children[level];
   $("row").scrollLeft = chosen.offsetLeft - $("row").offsetLeft - $("row").clientWidth / 2;
 }
