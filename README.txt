@@ -15,3 +15,6 @@ Versioning Rule (badge-preview.html #buildver):
 - Baseline: v18.0 (18 creatures)
 - Normal submit/edit: increment Y (v18.1, v18.2, ...)
 - New badge/creature added: increment X and reset Y to 0 (v19.0, ...)
+
+Design Context:
+- Always prefer physical morph (shape morphing, growth, extrusion, unfolding, opening) over opacity fade-in effects when transforming.

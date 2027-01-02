@@ -41,7 +41,7 @@ A badge needs all of these:
 1. **Start from the exact pose of the level before.** The first key changes that pose. Never reset it.
 2. **Use the parts that are there first.** Turn the hat into the shell, the fins into wings. Add new parts for what the creature lacks (horns, snout, paws, bat wings): old parts shrink away, new ones grow in the same place.
 3. **2 to 5 in-between keys, one idea in each**: get ready (crouch, curl, swell), change, settle. Usual time is 450 to 800 ms for a key.
-4. **Nothing pops.** A part comes from size 0 and leaves to size 0. Opacity alone is not enough for a big part.
+4. **Nothing pops — always prefer morph over fade-in.** When transforming, prefer physical morphing, growth, extrusion, unfolding, or opening from size 0 to full size rather than opacity fade-in effects. Opacity alone is not enough for a part.
 5. **A part may jump in place, angle or kind only while its size is 0.** Shrink it, move it, grow it again.
 6. **Change size before kind.** Example: the wings shrink to 0 in one key, the flippers grow in the next.
 7. **Move colours in steps** and avoid grey or muddy colours halfway. Give an in-between key its own colour, or use `via: { hat: "#..." }` to pass through a colour.
